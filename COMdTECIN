@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Login Demo - Teccom (Profile Enhanced)</title>
+<style>
+  :root{ --accent:#0ea5a4; --dark:#04333b; --card-bg: rgba(255,255,255,0.95); }
+  html,body{ height:100%; margin:0; font-family: "Arial", sans-serif; }
+  body.landing { background-image: url('https://img.freepik.com/premium-photo/hacker-working-laptop-with-binary-code-background-illustrating-cybercrime-hacking-anonymity_1015382-2520.jpg'); background-size: cover; background-position: center; background-repeat:no-repeat; }
+  body.user-logged { background-image: url('https://static.vecteezy.com/system/resources/thumbnails/015/286/164/small_2x/abstract-word-signal-or-are-warned-that-it-has-been-hacked-by-viruses-malware-or-hackers-on-a-red-digital-background-vector.jpg'); background-size: cover; background-position:center; background-repeat:no-repeat; }
+  body.admin-logged { background-image: url('https://images.pond5.com/orange-hacker-digital-text-motion-footage-124018829_iconl.jpeg'); background-size: cover; background-position:center; background-repeat:no-repeat; }
+  .top-left { position: fixed; left:20px; top:15px; z-index:40; display:flex; gap:8px; align-items:center; background: rgba(0,0,0,0.35); padding:8px 10px; border-radius:8px; }
+  .top-left a { color:#fff; text-decoration:none; font-weight:600; padding:6px 10px; border-radius:6px; background: rgba(255,255,255,0.06); }
+  .top-left a.active{ background: rgba(255,255,255,0.12); }
+  .center-panel { position: absolute; left:50%; top:50%; transform: translate(-50%,-50%); width:360px; max-width:90%; background: rgba(255,255,255,0.95); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.25); padding:20px; z-index:30; }
+  h2{ margin:6px 0 12px 0; font-size:20px; color:#0b3; }
+  label{ display:block; margin-top:8px; font-size:13px; color:#333; }
+  input[type=text], input[type=password], input[type=email], input[type=date], select{ width:100%; padding:10px; margin-top:6px; border-radius:8px; border:1px solid #ddd; }
+  .btn { margin-top:12px; padding:10px 12px; display:inline-block; border-radius:8px; border:none; cursor:pointer; font-weight:700; background: linear-gradient(90deg,#0ea5a4,#0b8); color:#fff; }
+  .small { font-size:13px; color:#555; margin-top:8px; }
+  .links-row { display:flex; gap:10px; margin-top:10px; }
+  .processing { display:none; position:fixed; z-index:50; left:0; top:0; right:0; bottom:0; background: rgba(0,0,0,0.5); align-items:center; justify-content:center; color:#fff; font-size:18px; flex-direction:column; }
+  .processing .spinner { width:64px; height:64px; border-radius:50%; border:6px solid rgba(255,255,255,0.2); border-top-color:#fff; animation:spin 1s linear infinite; margin-bottom:12px; }
+  @keyframes spin { to{ transform:rotate(360deg);} }
+  .left-controls { position:fixed; left:18px; top:90px; z-index:60; display:flex; flex-direction:column; gap:8px; }
+  .left-controls button { padding:10px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:700; background: rgba(255,255,255,0.9); }
+  .main-card { position: absolute; right:40px; top:60px; width:480px; max-width:90%; background: rgba(255,255,255,0.95); border-radius:12px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:30; }
+  .danger{ color:#c53030; font-weight:700; }
+  table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th,td{ padding:8px; border-bottom:1px solid #eee; text-align:left; }
+  .small-muted{ font-size:12px; color:#666; }
+  .action-btn{ padding:6px 8px; border-radius:6px; border:0; cursor:pointer; }
+  @media (max-width:700px){ .main-card{ right:10px; left:10px; top:120px; } .left-controls{ left:10px; top:140px; } }
+</style>
+</head>
+<body class="landing">
+<div class="top-left" id="topLinks">
+  <a href="#" id="linkSignIn" class="active">Sign In</a>
+  <a href="#" id="linkLogin">Login</a>
+  <a href="#" id="linkAdmin">Admin Login</a>
+</div>
+
+<div class="center-panel" id="panel">
+  <div id="signInForm">
+    <h2>Sign Up</h2>
+    <label>ഇമെയിൽ</label>
+    <input type="email" id="si_email" placeholder="example@gmail.com" />
+    <label>പാസ്‌വേഡ്</label>
+    <input type="password" id="si_pass" placeholder="8+ characters" />
+    <label>പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക</label>
+    <input type="password" id="si_pass2" placeholder="Confirm password" />
+    <label>ജനന തിയ്യതി (Date of Birth)</label>
+    <input type="date" id="si_dob" />
+    <label>ഫോൺ നമ്പർ</label>
+    <input type="text" id="si_phone" placeholder="e.g. +91 98xxxx" />
+    <label>ലൊക്കേഷൻ</label>
+    <input type="text" id="si_location" placeholder="City, Country" />
+    <button class="btn" id="btnSignUp">Sign Up</button>
+    <div class="small">അല്ലെങ്കിൽ Login ചെയ്യാൻ "Login" ക്ലിക്ക് ചെയ്യുക.</div>
+  </div>
+
+  <div id="loginForm" style="display:none;">
+    <h2>Login</h2>
+    <label>ഇമെയിൽ</label>
+    <input type="email" id="li_email" placeholder="example@gmail.com" />
+    <label>പാസ്‌വേഡ്</label>
+    <input type="password" id="li_pass" placeholder="password" />
+    <button class="btn" id="btnLogin">Login</button>
+    <div class="links-row">
+      <button class="btn" id="btnToSign" style="background:#888">Go to Sign Up</button>
+    </div>
+  </div>
+
+  <div id="adminForm" style="display:none;">
+    <h2>Admin Login</h2>
+    <label>Admin ഇമെയിൽ</label>
+    <input type="email" id="ad_email" placeholder="admin@example.com" />
+    <label>പാസ്‌വേഡ്</label>
+    <input type="password" id="ad_pass" placeholder="admin password" />
+    <button class="btn" id="btnAdminLogin">Admin Login</button>
+    <div class="small-muted">Admin-ന് മറ്റു യൂസർമാരുടെ നേടുക/മാറ്റം ചെയ്യാനുള്ള അവകാശം.</div>
+  </div>
+</div>
+
+<div class="processing" id="processing">
+  <div class="spinner"></div>
+  <div id="procText">Processing...</div>
+</div>
+
+<div class="left-controls" id="leftControls" style="display:none;">
+  <button id="btnHome">Home</button>
+  <button id="btnProfile">Profile</button>
+  <button id="btnLogout">Log Out</button>
+</div>
+
+<div class="main-card" id="mainCard" style="display:none;"></div>
+
+<script>
+const initialUsers = [
+  { email: 'ajesh1@gmail.com', password: 'ajesh12344', role: 'user', dob:'2008-07-30', phone:'+91-98xxxxxxx1', location:'Kerala, India', cyberCode:'C-001', verificationCode:'', logs: [] },
+  { email: 'ajesh2@gmail.com', password: 'ajesh12345', role: 'user', dob:'2009-01-15', phone:'+91-98xxxxxxx2', location:'Kerala, India', cyberCode:'C-002', verificationCode:'', logs: [] },
+  { email: 'ajesh3@gmail.com', password: 'ajesh12346', role: 'user', dob:'2010-03-10', phone:'+91-98xxxxxxx3', location:'Kerala, India', cyberCode:'C-003', verificationCode:'', logs: [] },
+  { email: 'comdtecin@gmail.com', password: 'comDtecin.com', role: 'admin', dob:'1985-05-05', phone:'+91-98xxxxadmin', location:'HQ City', cyberCode:'ADMIN-001', verificationCode:'', logs: [] }
+];
+
+function loadUsers(){
+  const raw = localStorage.getItem('demo_users_v1');
+  if(!raw){ localStorage.setItem('demo_users_v1', JSON.stringify(initialUsers)); return JSON.parse(JSON.stringify(initialUsers)); }
+  try{ const parsed = JSON.parse(raw);
+    // ensure all user objects have the new fields
+    const fixed = parsed.map(u => ({ dob:'', phone:'', location:'', cyberCode:'', verificationCode:'', logs:[], ...u }));
+    return fixed;
+  }catch(e){ localStorage.setItem('demo_users_v1', JSON.stringify(initialUsers)); return initialUsers; }
+}
+function saveUsers(u){ localStorage.setItem('demo_users_v1', JSON.stringify(u)); }
+function addLog(email, action){ const users = loadUsers(); const idx = users.findIndex(x=>x.email.toLowerCase()===email.toLowerCase()); const entry = { time: new Date().toISOString(), action }; if(idx>=0){ users[idx].logs = users[idx].logs || []; users[idx].logs.push(entry); saveUsers(users); } }
+
+const panel = document.getElementById('panel'); const signInForm = document.getElementById('signInForm'); const loginForm = document.getElementById('loginForm'); const adminForm = document.getElementById('adminForm'); const processing = document.getElementById('processing'); const procText = document.getElementById('procText'); const topLinks = document.getElementById('topLinks'); const leftControls = document.getElementById('leftControls'); const mainCard = document.getElementById('mainCard'); const body = document.body;
+
+document.getElementById('linkSignIn').addEventListener('click', e=>{ e.preventDefault(); showPanel('signin'); setActiveLink('linkSignIn'); });
+document.getElementById('linkLogin').addEventListener('click', e=>{ e.preventDefault(); showPanel('login'); setActiveLink('linkLogin'); });
+document.getElementById('linkAdmin').addEventListener('click', e=>{ e.preventDefault(); showPanel('admin'); setActiveLink('linkAdmin'); });
+function setActiveLink(id){ Array.from(topLinks.querySelectorAll('a')).forEach(a=>a.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function showPanel(name){ signInForm.style.display = (name==='signin') ? '' : 'none'; loginForm.style.display = (name==='login') ? '' : 'none'; adminForm.style.display = (name==='admin') ? '' : 'none'; }
+
+document.getElementById('btnToSign').addEventListener('click', ()=>{ showPanel('signin'); setActiveLink('linkSignIn'); });
+function showProcessing(text){ procText.textContent = text || 'Processing...'; processing.style.display = 'flex'; }
+function hideProcessing(){ processing.style.display = 'none'; }
+
+/* Sign Up */
+document.getElementById('btnSignUp').addEventListener('click', ()=>{
+  const email = document.getElementById('si_email').value.trim().toLowerCase();
+  const p1 = document.getElementById('si_pass').value; const p2 = document.getElementById('si_pass2').value;
+  const dob = document.getElementById('si_dob').value; const phone = document.getElementById('si_phone').value.trim(); const location = document.getElementById('si_location').value.trim();
+  if(!email || !p1){ alert('ഇമെയിൽയും പാസ്‌വേഡ് ഉണ്യമാക്കുക.'); return; }
+  if(p1.length < 6){ alert('പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ ആകണം.'); return; }
+  if(p1 !== p2){ alert('പാസ്‌വേഡ് ഒത്തില്ല.'); return; }
+  showProcessing('Registering account...'); setTimeout(()=>{
+    const users = loadUsers();
+    if(users.some(u=>u.email.toLowerCase()===email)){ hideProcessing(); alert('ഈ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തിരിക്കുന്നു.'); return; }
+    users.push({ email, password: p1, role: 'user', dob: dob||'', phone: phone||'', location: location||'', cyberCode: generateCyberCode(), verificationCode:'', logs:[{time:new Date().toISOString(), action:'Signed up'}] });
+    saveUsers(users); hideProcessing(); alert('Registration successful. You can now Login.'); document.getElementById('si_email').value=''; document.getElementById('si_pass').value=''; document.getElementById('si_pass2').value=''; document.getElementById('si_dob').value=''; document.getElementById('si_phone').value=''; document.getElementById('si_location').value=''; showPanel('login'); setActiveLink('linkLogin');
+  }, 900);
+});
+
+/* Login */
+document.getElementById('btnLogin').addEventListener('click', ()=>{
+  const email = document.getElementById('li_email').value.trim().toLowerCase(); const pass = document.getElementById('li_pass').value;
+  if(!email || !pass){ alert('ഇമെയിൽ/പാസ്‌വേഡ് നൽകുക.'); return; }
+  showProcessing('Checking credentials...'); setTimeout(()=>{
+    const users = loadUsers(); const found = users.find(u=>u.email.toLowerCase()===email && u.password===pass);
+    if(!found){ hideProcessing(); alert('ക്രമീകരണം കണ്ടെത്താനായില്ല — ഇമെയിൽ/പാസ്‌വേഡ് ശരിയാണോ പരിശോധിക്കുക.'); return; }
+    addLog(found.email, 'User logged in'); hideProcessing(); onUserLogin(found.email);
+  }, 900);
+});
+
+/* Admin login */
+document.getElementById('btnAdminLogin').addEventListener('click', ()=>{
+  const email = document.getElementById('ad_email').value.trim().toLowerCase(); const pass = document.getElementById('ad_pass').value;
+  if(!email || !pass){ alert('Admin ഇമെയിൽ/പാസ്‌വേഡ് നൽകുക.'); return; }
+  showProcessing('Verifying admin...'); setTimeout(()=>{
+    const users = loadUsers(); const found = users.find(u=>u.email.toLowerCase()===email && u.password===pass && u.role==='admin');
+    if(!found){ hideProcessing(); alert('Admin ക്രഡൻഷ്യൽ തെറ്റാണ്.'); return; }
+    addLog(found.email, 'Admin logged in'); hideProcessing(); onAdminLogin(found.email);
+  }, 900);
+});
+
+function onUserLogin(email){ body.className = 'user-logged'; leftControls.style.display = ''; mainCard.style.display = ''; panel.style.display = 'none'; topLinks.style.display = 'none'; showUserHome(email); sessionStorage.setItem('demo_current', email); }
+function onAdminLogin(email){ body.className = 'admin-logged'; leftControls.style.display = ''; mainCard.style.display = ''; panel.style.display = 'none'; topLinks.style.display = 'none'; showAdminDashboard(email); sessionStorage.setItem('demo_current', email); }
+
+document.getElementById('btnHome').addEventListener('click', ()=>{ const cur = sessionStorage.getItem('demo_current'); if(!cur) return; const users = loadUsers(); const me = users.find(u=>u.email.toLowerCase()===cur.toLowerCase()); if(me && me.role==='admin') showAdminDashboard(cur); else showUserHome(cur); });
+document.getElementById('btnProfile').addEventListener('click', ()=>{ const cur = sessionStorage.getItem('demo_current'); if(!cur) return; const users = loadUsers(); const me = users.find(u=>u.email.toLowerCase()===cur.toLowerCase()); if(me && me.role==='admin') showAdminProfile(cur); else showUserProfile(cur); });
+document.getElementById('btnLogout').addEventListener('click', ()=>{ const cur = sessionStorage.getItem('demo_current'); if(cur) addLog(cur, 'Logged out'); sessionStorage.removeItem('demo_current'); body.className = 'landing'; leftControls.style.display = 'none'; mainCard.style.display = 'none'; panel.style.display = ''; topLinks.style.display = ''; showPanel('login'); setActiveLink('linkLogin'); });
+
+function showUserHome(email){ const users = loadUsers(); const me = users.find(u=>u.email.toLowerCase()===email.toLowerCase()); mainCard.innerHTML = `
+    <h3>സ്വാഗതം, ${escapeHtml(me.email)}</h3>
+    <p class="small-muted">You are logged in as a regular user.</p>
+    <div style="margin-top:12px;"><strong>Account summary:</strong>
+      <div style="margin-top:8px;">
+        <div><b>ഇമെയിൽ:</b> ${escapeHtml(me.email)}</div>
+        <div><b>Role:</b> ${me.role}</div>
+        <div><b>DOB:</b> ${me.dob || '<span class="small-muted">Not set</span>'}</div>
+        <div><b>Phone:</b> ${escapeHtml(me.phone || '')}</div>
+        <div><b>Location:</b> ${escapeHtml(me.location || '')}</div>
+        <div><b>Cyber Code:</b> ${escapeHtml(me.cyberCode || '')}</div>
+        <div style="margin-top:8px;"><button class="btn" id="btnViewLogs">View Activity Log</button> <button class="btn" id="btnGenCode">Generate Verification Code</button></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('btnViewLogs').addEventListener('click', ()=>{
+    const html = (me.logs||[]).map(l=>`<div style="margin-top:6px;"><small>${l.time}</small> — ${escapeHtml(l.action)}</div>`).join('') || '<div class="small-muted">No activity yet.</div>';
+    mainCard.innerHTML += `<div style="margin-top:12px;"><h4>Activity</h4>${html}</div>`;
+  });
+  document.getElementById('btnGenCode').addEventListener('click', ()=>{
+    const code = generateVerificationCode();
+    const users = loadUsers(); const idx = users.findIndex(x=>x.email.toLowerCase()===me.email.toLowerCase()); if(idx>=0){ users[idx].verificationCode = code; users[idx].logs = users[idx].logs || []; users[idx].logs.push({time:new Date().toISOString(), action:'Verification code generated'}); saveUsers(users); addLog(me.email, 'Verification code generated'); alert('Verification code generated and stored (for demo): ' + code); showUserHome(me.email); }
+  });
+}
+
+function showUserProfile(email){ const users = loadUsers(); const me = users.find(u=>u.email.toLowerCase()===email.toLowerCase()); mainCard.innerHTML = `
+    <h3>Profile: ${escapeHtml(me.email)}</h3>
+    <p class="small-muted">Change your email, password and profile details</p>
+    <label style="display:block;margin-top:10px;">New Email</label>
+    <input type="email" id="up_email" value="${escapeHtml(me.email)}" />
+    <label style="display:block;margin-top:8px;">New Password</label>
+    <input type="password" id="up_pass" placeholder="New password (leave blank to keep)" />
+    <label style="display:block;margin-top:8px;">Date of Birth</label>
+    <input type="date" id="up_dob" value="${me.dob || ''}" />
+    <label style="display:block;margin-top:8px;">Phone</label>
+    <input type="text" id="up_phone" value="${escapeHtml(me.phone || '')}" />
+    <label style="display:block;margin-top:8px;">Location</label>
+    <input type="text" id="up_location" value="${escapeHtml(me.location || '')}" />
+    <label style="display:block;margin-top:8px;">Cyber Code</label>
+    <input type="text" id="up_cyber" value="${escapeHtml(me.cyberCode || '')}" />
+    <div style="margin-top:10px;">
+      <button class="btn" id="btnSaveProfile">Save</button>
+    </div>
+    <div style="margin-top:10px;"><small class="small-muted">Your changes affect only your local demo account in this browser.</small></div>
+  `;
+  document.getElementById('btnSaveProfile').addEventListener('click', ()=>{
+    const newEmail = document.getElementById('up_email').value.trim().toLowerCase(); const newPass = document.getElementById('up_pass').value;
+    const newDob = document.getElementById('up_dob').value; const newPhone = document.getElementById('up_phone').value.trim(); const newLocation = document.getElementById('up_location').value.trim(); const newCyber = document.getElementById('up_cyber').value.trim();
+    if(!newEmail){ alert('Email cannot be empty'); return; }
+    const users = loadUsers(); const idx = users.findIndex(u=>u.email.toLowerCase()===email.toLowerCase()); if(idx<0) return;
+    if(newEmail !== email && users.some((u,i)=>i!==idx && u.email.toLowerCase()===newEmail)){ alert('ഈ ഇമെയിൽ മറ്റൊരാളുടെതാണ്.'); return; }
+    if(newPass && newPass.length < 4){ alert('പാസ്‌വേഡ് കുറഞ്ഞതാണ്.'); return; }
+    users[idx].email = newEmail; if(newPass) users[idx].password = newPass; users[idx].dob = newDob; users[idx].phone = newPhone; users[idx].location = newLocation; users[idx].cyberCode = newCyber; users[idx].logs = users[idx].logs || []; users[idx].logs.push({ time: new Date().toISOString(), action: 'Profile updated' }); saveUsers(users); sessionStorage.setItem('demo_current', newEmail); alert('Profile successfully updated.'); showUserProfile(newEmail);
+  });
+}
+
+function showAdminDashboard(adminEmail){ const users = loadUsers(); const rows = users.map(u=>{ const logsCount = (u.logs || []).length; return `<tr> <td>${escapeHtml(u.email)}${u.role==='admin' ? ' <small class="small-muted">(admin)</small>':''}</td> <td>${u.role}</td> <td>${logsCount}</td> <td> <button class="action-btn" onclick="adminViewUser('${encodeURIComponent(u.email)}')">View</button> <button class="action-btn" onclick="adminEditUser('${encodeURIComponent(u.email)}')">Edit</button> </td> </tr>`; }).join(''); mainCard.innerHTML = `
+    <h3>Admin Panel</h3>
+    <p class="small-muted">Admin: ${escapeHtml(adminEmail)} — you can view and edit other users (change email/password/profile fields).</p>
+    <table>
+      <thead><tr><th>Email</th><th>Role</th><th>Logs</th><th>Actions</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:10px;">
+      <button class="btn" id="btnAdminActivity">Show All Activity</button>
+    </div>
+  `;
+  document.getElementById('btnAdminActivity').addEventListener('click', ()=>{
+    const u = loadUsers(); const all = u.flatMap(x => (x.logs||[]).map(l=>({email:x.email, time:l.time, action:l.action}))); const html = all.sort((a,b)=> b.time.localeCompare(a.time)).map(a=>`<div style="margin-top:6px;"><b>${escapeHtml(a.email)}</b> — <small>${a.time}</small><div>${escapeHtml(a.action)}</div></div>`).join('') || '<div class="small-muted">No logs</div>'; mainCard.innerHTML += `<div style="margin-top:12px;"><h4>All Activity</h4>${html}</div>`; }); }
+
+function showAdminProfile(email){ mainCard.innerHTML = `<h3>Admin: ${escapeHtml(email)}</h3><p class="small-muted">Use Admin Panel to manage users.</p>`; }
+
+window.adminViewUser = function(encodedEmail){ const email = decodeURIComponent(encodedEmail); const users = loadUsers(); const u = users.find(x=>x.email.toLowerCase()===email.toLowerCase()); if(!u) { alert('User not found'); return; } const logsHtml = (u.logs||[]).map(l=>`<div style="margin-top:6px;"><small>${l.time}</small> — ${escapeHtml(l.action)}</div>`).join('') || '<div class="small-muted">No logs</div>';
+  mainCard.innerHTML = `
+    <h3>View User</h3>
+    <div><b>Email:</b> ${escapeHtml(u.email)}</div>
+    <div><b>Role:</b> ${u.role}</div>
+    <div><b>DOB:</b> ${u.dob || '<span class="small-muted">Not set</span>'}</div>
+    <div><b>Phone:</b> ${escapeHtml(u.phone || '')}</div>
+    <div><b>Location:</b> ${escapeHtml(u.location || '')}</div>
+    <div><b>Cyber Code:</b> ${escapeHtml(u.cyberCode || '')}</div>
+    <div style="margin-top:10px;"><h4>Activity</h4>${logsHtml}</div>
+    <div style="margin-top:12px;"><button class="btn" onclick="showAdminDashboard('${escapeForJs(sessionStorage.getItem('demo_current')||'') || ''}')">Back</button></div>
+  `;
+};
+
+window.adminEditUser = function(encodedEmail){ const email = decodeURIComponent(encodedEmail); const users = loadUsers(); const idx = users.findIndex(x=>x.email.toLowerCase()===email.toLowerCase()); if(idx<0){ alert('User not found'); return; } const u = users[idx]; mainCard.innerHTML = `
+    <h3>Edit User: ${escapeHtml(u.email)}</h3>
+    <label>New Email</label><input type="email" id="adm_new_email" value="${escapeHtml(u.email)}" />
+    <label>New Password</label><input type="password" id="adm_new_pass" placeholder="leave blank to keep" />
+    <label>Date of Birth</label><input type="date" id="adm_new_dob" value="${u.dob||''}" />
+    <label>Phone</label><input type="text" id="adm_new_phone" value="${escapeHtml(u.phone||'')}" />
+    <label>Location</label><input type="text" id="adm_new_location" value="${escapeHtml(u.location||'')}" />
+    <label>Cyber Code</label><input type="text" id="adm_new_cyber" value="${escapeHtml(u.cyberCode||'')}" />
+    <label>Role</label>
+    <select id="adm_role">
+      <option value="user" ${u.role==='user'?'selected':''}>user</option>
+      <option value="admin" ${u.role==='admin'?'selected':''}>admin</option>
+    </select>
+    <div style="margin-top:10px;">
+      <button class="btn" id="admSave">Save Changes</button>
+      <button class="btn" style="background:#f55" id="admCancel">Cancel</button>
+    </div>
+    <div style="margin-top:10px;"><small class="small-muted">Admin can change other users' emails and passwords. Changes are stored locally in your browser.</small></div>
+  `;
+  document.getElementById('admCancel').addEventListener('click', ()=> showAdminDashboard(sessionStorage.getItem('demo_current')));
+  document.getElementById('admSave').addEventListener('click', ()=>{
+    const newEmail = document.getElementById('adm_new_email').value.trim().toLowerCase(); const newPass = document.getElementById('adm_new_pass').value; const newDob = document.getElementById('adm_new_dob').value; const newPhone = document.getElementById('adm_new_phone').value.trim(); const newLocation = document.getElementById('adm_new_location').value.trim(); const newCyber = document.getElementById('adm_new_cyber').value.trim(); const newRole = document.getElementById('adm_role').value;
+    if(!newEmail){ alert('Email cannot be empty'); return; }
+    const users2 = loadUsers(); if(newEmail !== users2[idx].email && users2.some((x,i)=> i!==idx && x.email.toLowerCase()===newEmail)){ alert('ഈ പുതിയ ഇമെയിൽ മറ്റൊരാളുടെതാണ്.'); return; }
+    if(newPass && newPass.length < 4){ alert('പാസ്‌വേഡ് കുറഞ്ഞതാണ്.'); return; }
+    users2[idx].email = newEmail; if(newPass) users2[idx].password = newPass; users2[idx].dob = newDob; users2[idx].phone = newPhone; users2[idx].location = newLocation; users2[idx].cyberCode = newCyber; users2[idx].role = newRole; users2[idx].logs = users2[idx].logs || []; users2[idx].logs.push({ time: new Date().toISOString(), action: 'Admin updated account' }); saveUsers(users2); alert('User updated by admin.'); showAdminDashboard(sessionStorage.getItem('demo_current'));
+  });
+};
+
+/* Helpers */
+function generateCyberCode(){ return 'C-' + Math.floor(100 + Math.random()*900); }
+function generateVerificationCode(){ return Math.floor(100000 + Math.random()*900000).toString(); }
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escapeForJs(s){ if(!s) return ''; return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+/* ensure initial data */
+loadUsers(); showPanel('login'); setActiveLink('linkLogin');
+</script>
+</body>
+</html>
